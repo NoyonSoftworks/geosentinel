@@ -42,3 +42,15 @@ venv.bak/
 *~
 .DS_Store
 
+# Pytest / Test / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Output and temp files
+reports/*.html
+reports/*.json
+logs/
+*.log
