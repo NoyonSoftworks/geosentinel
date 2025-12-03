@@ -39,3 +39,10 @@ dependencies = [
 [project.scripts]
 geosentinel = "src.cli:main"
 
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --verbose"
+testpaths = [
+    "tests",
+]
+pythonpath = ["."]
