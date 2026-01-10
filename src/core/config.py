@@ -24,3 +24,11 @@ RDAP_BASE_URL = os.getenv("GEOSENTINEL_RDAP_URL", "https://rdap.arin.net/registr
 DEFAULT_REQUEST_TIMEOUT = 8  # seconds
 USER_AGENT = "GeoSentinel-ThreatIntel/1.0 (+https://github.com/NoyonSoftworks)"
 
+# Risk Scoring Weights
+RISK_WEIGHTS = {
+    "tor_exit": 85,
+    "known_bogon": 70,
+    "suspicious_asn": 40,
+    "high_risk_country": 25,
+    "missing_rdap": 20,
+}
