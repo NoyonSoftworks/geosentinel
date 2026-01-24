@@ -25,3 +25,28 @@ SHA256_PATTERN = re.compile(r"^[a-fA-F0-9]{64}$")
 CVE_PATTERN = re.compile(r"^CVE-\d{4}-\d{4,}$", re.IGNORECASE)
 
 
+# =====================================================================
+# IOC Defanging & Refanging (Incident Response & SOC Safety)
+# =====================================================================
+
+def defang_ip(ip: str) -> str:
+    """
+    Defangs an IPv4 or IPv6 address for safe handling in tickets and documentation.
+    Example: 192.168.1.1 -> 192[.]168[.]1[.]1
+    """
+    if not ip or not isinstance(ip, str):
+        return ""
+    return ip.replace(".", "[.]").replace(":", "[:]")
+
+
+def refang_ip(ip: str) -> str:
+    """
+    Restores a defanged IP back to a routable standard string.
+    Example: 192[.]168[.]1[.]1 -> 192.168.1.1
+    """
+    if not ip or not isinstance(ip, str):
+        return ""
+    clean = re.sub(r"\[\.\]|\(\.\)|\{\.\}", ".", ip)
+    clean = re.sub(r"\[:\]|\(:\)|\{:\}", ":", clean)
+    return clean.strip()
+
