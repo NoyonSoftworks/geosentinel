@@ -50,3 +50,29 @@ def refang_ip(ip: str) -> str:
     clean = re.sub(r"\[:\]|\(:\)|\{:\}", ":", clean)
     return clean.strip()
 
+
+def defang_url(url: str) -> str:
+    """
+    Defangs a URL by modifying scheme and domain separators.
+    Example: https://malicious.com/payload -> hxxps://malicious[.]com/payload
+    """
+    if not url or not isinstance(url, str):
+        return ""
+    defanged = re.sub(r"^https://", "hxxps://", url, flags=re.IGNORECASE)
+    defanged = re.sub(r"^http://", "hxxp://", defanged, flags=re.IGNORECASE)
+    defanged = defanged.replace(".", "[.]")
+    return defanged
+
+
+def refang_url(url: str) -> str:
+    """
+    Restores a defanged URL back to a standard URL.
+    Example: hxxps://malicious[.]com -> https://malicious.com
+    """
+    if not url or not isinstance(url, str):
+        return ""
+    restored = re.sub(r"^hxxps://", "https://", url, flags=re.IGNORECASE)
+    restored = re.sub(r"^hxxp://", "http://", restored, flags=re.IGNORECASE)
+    restored = re.sub(r"\[\.\]|\(\.\)|\{\.\}", ".", restored)
+    return restored.strip()
+
