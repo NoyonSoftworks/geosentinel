@@ -76,3 +76,14 @@ def refang_url(url: str) -> str:
     restored = re.sub(r"\[\.\]|\(\.\)|\{\.\}", ".", restored)
     return restored.strip()
 
+
+def defang_email(email: str) -> str:
+    """
+    Defangs an email address.
+    Example: attacker@bad.com -> attacker[at]bad[.]com
+    """
+    if not email or not isinstance(email, str):
+        return ""
+    return email.replace("@", "[at]").replace(".", "[.]")
+
+
