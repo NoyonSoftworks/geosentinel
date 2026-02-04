@@ -87,3 +87,37 @@ def defang_email(email: str) -> str:
     return email.replace("@", "[at]").replace(".", "[.]")
 
 
+# =====================================================================
+# SSRF Defense & IP Classification
+# =====================================================================
+
+def is_safe_public_ip(target: str) -> Tuple[bool, str]:
+    """
+    Inspects an IP address to ensure it is safe to query externally.
+    Blocks SSRF attempts directed at localhost, RFC 1918 private subnets,
+    link-local addresses (AWS metadata 169.254.169.254), loopback, and bogons.
+    
+    Returns: (is_safe: bool, reason: str)
+    """
+    clean_target = refang_ip(target).strip()
+    try:
+        ip_obj = ipaddress.ip_address(clean_target)
+    except ValueError:
+        return False, f"Invalid IP address format: {target}"
+
+    if ip_obj.is_loopback:
+        return False, "SSRF Blocked: Loopback address (localhost)"
+    if ip_obj.is_private:
+        return False, "SSRF Blocked: RFC1918 Private internal network address"
+    if ip_obj.is_link_local:
+        return False, "SSRF Blocked: Link-local address (Cloud metadata service)"
+    if ip_obj.is_multicast:
+        return False, "SSRF Blocked: Multicast address"
+    if ip_obj.is_reserved:
+        return False, "SSRF Blocked: IETF Reserved address space"
+    if ip_obj.is_unspecified:
+        return False, "SSRF Blocked: Unspecified 0.0.0.0 address"
+
+    return True, "Safe public IP"
+
+
