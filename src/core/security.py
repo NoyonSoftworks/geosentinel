@@ -121,3 +121,11 @@ def is_safe_public_ip(target: str) -> Tuple[bool, str]:
     return True, "Safe public IP"
 
 
+def is_bogon_ip(ip: str) -> bool:
+    """
+    Checks if an IP belongs to Bogon space (unallocated or reserved IP space).
+    """
+    safe, _ = is_safe_public_ip(ip)
+    return not safe
+
+
