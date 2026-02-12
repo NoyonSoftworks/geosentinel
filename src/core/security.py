@@ -146,3 +146,15 @@ def sanitize_text(text: str, max_length: int = 500) -> str:
     return html.escape(text.strip())
 
 
+def sanitize_filename(filename: str) -> str:
+    """
+    Sanitizes a filename to protect against Path Traversal attacks (../, ..\\).
+    """
+    if not filename:
+        return "unnamed_report"
+    # Remove directory separators and dangerous chars
+    cleaned = re.sub(r"[\\/*?:\'\"<>|]", "", filename)
+    cleaned = cleaned.replace("..", "").strip()
+    return cleaned or "unnamed_report"
+
+
