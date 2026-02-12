@@ -129,3 +129,20 @@ def is_bogon_ip(ip: str) -> bool:
     return not safe
 
 
+# =====================================================================
+# Input Sanitization & Validation
+# =====================================================================
+
+def sanitize_text(text: str, max_length: int = 500) -> str:
+    """
+    Sanitizes user input by stripping control chars, escaping HTML,
+    and enforcing length boundaries to prevent XSS and buffer issues.
+    """
+    if not text:
+        return ""
+    text = str(text)[:max_length]
+    # Remove null bytes and non-printable control chars except standard whitespace
+    text = "".join(ch for ch in text if ch.isprintable() or ch in ("\n", "\r", "\t"))
+    return html.escape(text.strip())
+
+
