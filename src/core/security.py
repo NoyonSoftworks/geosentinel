@@ -158,3 +158,36 @@ def sanitize_filename(filename: str) -> str:
     return cleaned or "unnamed_report"
 
 
+def detect_ioc_type(ioc: str) -> str:
+    """
+    Detects the threat indicator type automatically.
+    Returns: 'ipv4', 'ipv6', 'domain', 'url', 'md5', 'sha256', 'cve', or 'unknown'
+    """
+    raw = refang_ip(refang_url(ioc.strip()))
+    
+    if IPV4_PATTERN.match(raw):
+        return "ipv4"
+    
+    try:
+        if ":" in raw:
+            ipaddress.IPv6Address(raw)
+            return "ipv6"
+    except ValueError:
+        pass
+
+    if raw.startswith("http://") or raw.startswith("https://"):
+        return "url"
+
+    if DOMAIN_PATTERN.match(raw):
+        return "domain"
+
+    if MD5_PATTERN.match(raw):
+        return "md5"
+
+    if SHA256_PATTERN.match(raw):
+        return "sha256"
+
+    if CVE_PATTERN.match(raw):
+        return "cve"
+
+    return "unknown"
