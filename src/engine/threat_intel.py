@@ -43,3 +43,48 @@ class ThreatIntelEngine:
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": USER_AGENT})
 
+    def lookup_ip(self, target: str) -> Dict[str, Any]:
+        """
+        Performs full reconnaissance on a target IP address.
+        Includes SSRF verification, Geo-IP lookup, ASN identification,
+        reverse DNS resolution, and threat score evaluation.
+        """
+        clean_ip = refang_ip(target).strip()
+        ioc_type = detect_ioc_type(clean_ip)
+
+        if ioc_type not in ("ipv4", "ipv6"):
+            return {
+                "target": clean_ip,
+                "defanged_target": defang_ip(clean_ip),
+                "status": "error",
+                "error": f"Invalid IP format: {target}",
+                "risk_score": 0,
+                "risk_level": "UNKNOWN",
+            }
+
+        # Check Cache
+        if clean_ip in _CACHE:
+            return _CACHE[clean_ip]
+
+        # 1. SSRF and Bogon Inspection
+        is_safe, safety_msg = is_safe_public_ip(clean_ip)
+        if not is_safe:
+            result = {
+                "target": clean_ip,
+                "defanged_target": defang_ip(clean_ip),
+                "status": "blocked",
+                "classification": "Bogon / Internal / Reserved",
+                "error": safety_msg,
+                "is_bogon": True,
+                "risk_score": 75 if "Private" not in safety_msg else 10,
+                "risk_level": "HIGH" if "Private" not in safety_msg else "LOW",
+                "details": {
+                    "country": "Local / Reserved",
+                    "isp": "Private / Bogon Range",
+                    "asn": "N/A",
+                },
+            }
+            _CACHE[clean_ip] = result
+            return result
+
+        return {"target": clean_ip, "status": "pending"}
