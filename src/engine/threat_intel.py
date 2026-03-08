@@ -87,4 +87,13 @@ class ThreatIntelEngine:
             _CACHE[clean_ip] = result
             return result
 
-        return {"target": clean_ip, "status": "pending"}
+        return {"target": clean_ip, "hostname": self._resolve_ptr(clean_ip), "status": "pending"}
+
+    def _resolve_ptr(self, ip: str) -> Optional[str]:
+        """Performs reverse DNS PTR lookup."""
+        try:
+            host, _, _ = socket.gethostbyaddr(ip)
+            return host
+        except (socket.herror, socket.gaierror, OSError):
+            return "No PTR record found"
+
