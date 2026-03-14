@@ -87,7 +87,7 @@ class ThreatIntelEngine:
             _CACHE[clean_ip] = result
             return result
 
-        return {"target": clean_ip, "hostname": self._resolve_ptr(clean_ip), "status": "pending"}
+        return {"target": clean_ip, "hostname": self._resolve_ptr(clean_ip), "raw_geo": self._query_ip_api(clean_ip), "status": "pending"}
 
     def _resolve_ptr(self, ip: str) -> Optional[str]:
         """Performs reverse DNS PTR lookup."""
@@ -96,4 +96,28 @@ class ThreatIntelEngine:
             return host
         except (socket.herror, socket.gaierror, OSError):
             return "No PTR record found"
+
+    def _query_ip_api(self, ip: str) -> Dict[str, Any]:
+        """Queries external Geo-IP API with timeout protection."""
+        url = IP_API_URL.format(target=ip)
+        try:
+            response = self.session.get(url, timeout=self.timeout)
+            if response.status_code == 200:
+                data = response.json()
+                if data.get("status") == "success":
+                    return data
+        except requests.RequestException as e:
+            logger.warning(f"Geo-IP API lookup timed out or failed for {ip}: {e}")
+        
+        return {
+            "country": "Unknown",
+            "countryCode": "??",
+            "regionName": "Unknown",
+            "city": "Unknown",
+            "isp": "Lookup Unavailable",
+            "org": "Lookup Unavailable",
+            "as": "AS0 Unavailable",
+            "lat": 0.0,
+            "lon": 0.0,
+        }
 
