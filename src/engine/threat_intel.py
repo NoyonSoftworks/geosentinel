@@ -121,3 +121,41 @@ class ThreatIntelEngine:
             "lon": 0.0,
         }
 
+    def _compute_risk_score(self, ip: str, geo_data: Dict[str, Any]) -> tuple[int, list]:
+        """Calculates security risk score (0-100) based on telemetry and threat vectors."""
+        score = 0
+        factors = []
+
+        asn_str = str(geo_data.get("as", "")).upper()
+        org_str = str(geo_data.get("org", "")).upper()
+        isp_str = str(geo_data.get("isp", "")).upper()
+
+        # Check for Tor / VPN / Anonymizer keywords
+        for keyword, weight in KNOWN_ANONYMIZATION_ASNS.items():
+            if keyword in asn_str or keyword in org_str or keyword in isp_str:
+                score += weight
+                factors.append(f"Anonymizer / VPN / Tor Infrastructure detected ({keyword})")
+                break
+
+        # Check for high-risk hosting or bulletproof hosting providers
+        hosting_indicators = ["HOSTING", "DIGITALOCEAN", "OVH", "HETZNER", "LINODE", "VULTR"]
+        if any(h in org_str or h in isp_str for h in hosting_indicators):
+            score += 20
+            factors.append("Data Center / VPS Infrastructure (often abused for C2 / Botnets)")
+
+        # Baseline score if clean
+        if score == 0:
+            factors.append("No active threat anomalies identified in public feeds")
+
+        score = min(max(score, 5), 100)
+        return score, factors
+
+    def _score_to_level(self, score: int) -> str:
+        """Converts numerical score to human-readable severity level."""
+        if score >= 75:
+            return "CRITICAL"
+        if score >= 50:
+            return "HIGH"
+        if score >= 25:
+            return "MEDIUM"
+        return "LOW"
