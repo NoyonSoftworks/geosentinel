@@ -123,6 +123,37 @@ class ThreatIntelEngine:
         _CACHE[clean_ip] = result
         return result
 
+    def lookup_domain(self, domain: str) -> Dict[str, Any]:
+        """
+        Resolves a domain name to IP addresses and queries threat intelligence.
+        """
+        clean_domain = refang_url(domain).strip().lower()
+        clean_domain = clean_domain.replace("http://", "").replace("https://", "").split("/")[0]
+
+        try:
+            resolved_ips = socket.gethostbyname_ex(clean_domain)[2]
+        except (socket.gaierror, socket.herror) as e:
+            return {
+                "target": clean_domain,
+                "status": "error",
+                "error": f"DNS resolution failed: {str(e)}",
+                "risk_score": 0,
+                "risk_level": "UNKNOWN",
+            }
+
+        primary_ip = resolved_ips[0] if resolved_ips else None
+        ip_analysis = self.lookup_ip(primary_ip) if primary_ip else {}
+
+        return {
+            "target": clean_domain,
+            "status": "success",
+            "ioc_type": "domain",
+            "resolved_ips": resolved_ips,
+            "primary_ip": primary_ip,
+            "ip_intelligence": ip_analysis,
+            "risk_score": ip_analysis.get("risk_score", 0),
+            "risk_level": ip_analysis.get("risk_level", "LOW"),
+        }
 
     def _resolve_ptr(self, ip: str) -> Optional[str]:
         """Performs reverse DNS PTR lookup."""
