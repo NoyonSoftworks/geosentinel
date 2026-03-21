@@ -87,7 +87,42 @@ class ThreatIntelEngine:
             _CACHE[clean_ip] = result
             return result
 
-        return {"target": clean_ip, "hostname": self._resolve_ptr(clean_ip), "raw_geo": self._query_ip_api(clean_ip), "status": "pending"}
+        # 2. Reverse DNS lookup
+        hostname = self._resolve_ptr(clean_ip)
+
+        # 3. Geo-IP and ASN enrichment query
+        geo_data = self._query_ip_api(clean_ip)
+
+        # 4. Threat Score Computation
+        risk_score, risk_factors = self._compute_risk_score(clean_ip, geo_data)
+        risk_level = self._score_to_level(risk_score)
+
+        result = {
+            "target": clean_ip,
+            "defanged_target": defang_ip(clean_ip),
+            "status": "success",
+            "ioc_type": ioc_type,
+            "hostname": hostname,
+            "country": geo_data.get("country", "Unknown"),
+            "country_code": geo_data.get("countryCode", "??"),
+            "region": geo_data.get("regionName", "Unknown"),
+            "city": geo_data.get("city", "Unknown"),
+            "zip": geo_data.get("zip", ""),
+            "latitude": geo_data.get("lat", 0.0),
+            "longitude": geo_data.get("lon", 0.0),
+            "timezone": geo_data.get("timezone", "UTC"),
+            "isp": geo_data.get("isp", "Unknown ISP"),
+            "organization": geo_data.get("org", "Unknown Org"),
+            "asn": geo_data.get("as", "N/A"),
+            "risk_score": risk_score,
+            "risk_level": risk_level,
+            "risk_factors": risk_factors,
+            "raw_geo": geo_data,
+        }
+
+        _CACHE[clean_ip] = result
+        return result
+
 
     def _resolve_ptr(self, ip: str) -> Optional[str]:
         """Performs reverse DNS PTR lookup."""
