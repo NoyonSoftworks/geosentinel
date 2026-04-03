@@ -73,3 +73,48 @@ class PhysicalGeoOSINTEngine:
         s = re.sub(r"\s+", " ", s).strip()
         return s
 
+    def analyze_facility_address(self, raw_address: str, use_online_fallback: bool = True) -> Dict[str, Any]:
+        """
+        Extracts administrative divisions and geospatial metadata for physical facility reconnaissance.
+        """
+        clean_addr = sanitize_text(raw_address)
+        norm = self.normalize_address(clean_addr)
+
+        if not norm:
+            return {
+                "raw_address": raw_address,
+                "status": "error",
+                "error": "Empty address provided",
+            }
+
+        if norm in self.cache:
+            return self.cache[norm]
+
+        matched_district = None
+        matched_thana = None
+
+        # 1. Exact match on known Districts
+        tokens = re.split(r"[\s,]+", norm)
+        for token in tokens:
+            if token in self.districts:
+                matched_district = token.title()
+                break
+
+        # 2. Match on known Thanas
+        for token in tokens:
+            if token in self.thana_to_district:
+                matched_thana = token.title()
+                if not matched_district:
+                    matched_district = self.thana_to_district[token].title()
+                break
+
+        # 3. Fuzzy match fallback
+        if not matched_district:
+            for token in tokens:
+                matches = get_close_matches(token, self.districts, n=1, cutoff=0.85)
+                if matches:
+                    matched_district = matches[0].title()
+                    break
+
+
+        return {'raw_address': raw_address, 'normalized_address': norm, 'district': matched_district, 'thana': matched_thana}
