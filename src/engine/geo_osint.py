@@ -56,3 +56,20 @@ class PhysicalGeoOSINTEngine:
         except Exception as e:
             logger.error(f"Error reading gazetteer: {e}")
 
+    def normalize_address(self, address: str) -> str:
+        """Cleans and normalizes address strings for OSINT pattern matching."""
+        if not address:
+            return ""
+        s = address.lower()
+        replacements = {
+            "dacca": "dhaka", "chittagong": "chattogram", "ctg": "chattogram",
+            "barisal": "barishal", "cumilla": "comilla", "uttora": "uttara",
+            "gulshan-1": "gulshan 1", "gulshan-2": "gulshan 2",
+            "badda thana": "badda", "banani thana": "banani",
+        }
+        for k, v in replacements.items():
+            s = s.replace(k, v)
+        s = re.sub(r"[^a-z0-9,/\-\s]", " ", s)
+        s = re.sub(r"\s+", " ", s).strip()
+        return s
+
