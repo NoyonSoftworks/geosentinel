@@ -116,5 +116,51 @@ class PhysicalGeoOSINTEngine:
                     matched_district = matches[0].title()
                     break
 
+        lat, lon = 0.0, 0.0
+        geocoded = False
 
-        return {'raw_address': raw_address, 'normalized_address': norm, 'district': matched_district, 'thana': matched_thana}
+        # 4. Online OpenStreetMap Geocoding Fallback if needed
+        if use_online_fallback and (not matched_district or matched_district == "Not found"):
+            online_res = self._query_osm(norm)
+            if online_res:
+                matched_district = online_res.get("district", matched_district)
+                matched_thana = online_res.get("thana", matched_thana)
+                lat = online_res.get("lat", 0.0)
+                lon = online_res.get("lon", 0.0)
+                geocoded = True
+
+        result = {
+            "raw_address": raw_address,
+            "normalized_address": norm,
+            "district": matched_district or "Unresolved",
+            "thana": matched_thana or "Unresolved",
+            "latitude": lat,
+            "longitude": lon,
+            "geocoded": geocoded,
+            "classification": "Physical Target Facility",
+            "status": "success",
+        }
+
+        self.cache[norm] = result
+        return result
+
+    def _query_osm(self, query: str) -> Optional[Dict[str, Any]]:
+        """Queries OpenStreetMap Nominatim for geocoding coordinates and boundary details."""
+        url = "https://nominatim.openstreetmap.org/search"
+        params = {"q": f"{query}, Bangladesh", "format": "json", "addressdetails": 1, "limit": 1}
+        try:
+            resp = self.session.get(url, params=params, timeout=self.timeout)
+            if resp.status_code == 200:
+                data = resp.json()
+                if data:
+                    item = data[0]
+                    addr = item.get("address", {})
+                    return {
+                        "district": addr.get("state_district") or addr.get("county") or addr.get("city"),
+                        "thana": addr.get("suburb") or addr.get("town"),
+                        "lat": float(item.get("lat", 0.0)),
+                        "lon": float(item.get("lon", 0.0)),
+                    }
+        except Exception as e:
+            logger.debug(f"OSM lookup failed: {e}")
+        return None
