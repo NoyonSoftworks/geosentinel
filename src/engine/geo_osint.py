@@ -30,10 +30,31 @@ class PhysicalGeoOSINTEngine:
         self.gazetteer_path = gazetteer_path or str(DATA_DIR / "bangladesh_thana_district.csv")
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": USER_AGENT})
-        self.districts = []
+        # Built-in Seed Knowledge (Districts and Major Thanas)
+        self.built_in_districts = [
+            "dhaka", "gazipur", "narayanganj", "munshiganj", "manikganj", "narsingdi", "kishoreganj", "tangail",
+            "mymensingh", "jamalpur", "netrokona", "sherpur", "faridpur", "madaripur", "gopalganj", "rajbari", "shariatpur",
+            "chattogram", "cox s bazar", "feni", "noakhali", "lakshmipur", "rangamati", "khagrachhari", "bandarban", "comilla", "brahmanbaria",
+            "sylhet", "moulvibazar", "habiganj", "sunamganj", "khulna", "jashore", "satkhira", "bagerhat", "chuadanga", "kushtia",
+            "meherpur", "jhenaidah", "magura", "narail", "rajshahi", "chapainawabganj", "naogaon", "natore", "pabna", "sirajganj", "bogura",
+            "barishal", "patuakhali", "barguna", "jhalokathi", "pirojpur", "bhola", "rangpur", "dinajpur", "nilphamari", "lalmonirhat",
+            "kurigram", "gaibandha", "thakurgaon", "panchagarh"
+        ]
+        self.area_to_district = {
+            "gulshan": "dhaka", "banani": "dhaka", "baridhara": "dhaka", "badda": "dhaka",
+            "uttara": "dhaka", "mirpur": "dhaka", "mohammadpur": "dhaka", "tejgaon": "dhaka",
+            "dhanmondi": "dhaka", "lalbagh": "dhaka", "motijheel": "dhaka", "paltan": "dhaka",
+            "rampura": "dhaka", "jatrabari": "dhaka", "wari": "dhaka", "khilgaon": "dhaka",
+            "bashundhara": "dhaka", "niketan": "dhaka", "tongi": "gazipur", "joydebpur": "gazipur",
+            "agrabad": "chattogram", "panchlaish": "chattogram", "halishahar": "chattogram",
+            "patenga": "chattogram", "kotwali": "chattogram", "boalia": "rajshahi"
+        }
+        self.districts = list(self.built_in_districts)
         self.district_to_thanas = {}
-        self.thana_to_district = {}
+        self.thana_to_district = dict(self.area_to_district)
         self.cache: Dict[str, Dict[str, Any]] = {}
+        self._load_gazetteer()
+
         self._load_gazetteer()
 
     def _load_gazetteer(self) -> None:
