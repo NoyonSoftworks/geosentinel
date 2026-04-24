@@ -55,20 +55,20 @@ class PhysicalGeoOSINTEngine:
         self.cache: Dict[str, Dict[str, Any]] = {}
         self._load_gazetteer()
 
-        self._load_gazetteer()
-
     def _load_gazetteer(self) -> None:
-        """Loads offline administrative divisions and thanas."""
+        """Loads offline administrative divisions and thanas, skipping purely numeric data."""
         if not os.path.exists(self.gazetteer_path):
-            logger.warning(f"Gazetteer file not found at {self.gazetteer_path}. Using fallback defaults.")
             return
 
+        numeric = re.compile(r"^\s*\d+([/.,-]\d+)*\s*$")
         try:
             with open(self.gazetteer_path, "r", encoding="utf-8-sig") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
                     dist = row.get("district", "").strip().lower()
                     thana = row.get("thana", "").strip().lower()
+                    if numeric.fullmatch(dist) or numeric.fullmatch(thana):
+                        continue
                     if dist and dist not in self.districts:
                         self.districts.append(dist)
                     if dist and thana:
