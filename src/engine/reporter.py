@@ -57,3 +57,70 @@ class ReportGenerator:
                 writer.writerow(row)
         return target_path
 
+    def export_html(self, findings: List[Dict[str, Any]], filename: str = "threat_intel_report.html") -> Path:
+        """Exports a styled HTML executive threat summary."""
+        safe_name = sanitize_filename(filename)
+        if not safe_name.endswith(".html"):
+            safe_name += ".html"
+
+        target_path = self.output_dir / safe_name
+        rows_html = ""
+        for item in findings:
+            target = item.get("defanged_target", item.get("target", "N/A"))
+            risk_level = item.get("risk_level", "LOW")
+            score = item.get("risk_score", 0)
+            badge_color = "#e53e3e" if risk_level in ("CRITICAL", "HIGH") else "#dd6b20" if risk_level == "MEDIUM" else "#38a169"
+            
+            rows_html += f"""
+            <tr>
+                <td><code>{target}</code></td>
+                <td>{item.get('ioc_type', 'N/A')}</td>
+                <td><span style="background:{badge_color}; color:#fff; padding:3px 8px; border-radius:4px; font-weight:bold;">{risk_level} ({score}/100)</span></td>
+                <td>{item.get('country', 'N/A')} ({item.get('city', 'N/A')})</td>
+                <td>{item.get('isp', 'N/A')}</td>
+                <td>{item.get('asn', 'N/A')}</td>
+            </tr>
+            """
+
+        html_content = f"""<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>GeoSentinel Threat Intelligence Report</title>
+    <style>
+        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; padding: 30px; }}
+        h1 {{ color: #38bdf8; border-bottom: 2px solid #334155; padding-bottom: 10px; }}
+        .meta {{ color: #94a3b8; margin-bottom: 25px; }}
+        table {{ width: 100%; border-collapse: collapse; margin-top: 20px; background: #1e293b; border-radius: 8px; overflow: hidden; }}
+        th, td {{ padding: 12px 15px; text-align: left; border-bottom: 1px solid #334155; }}
+        th {{ background: #0f172a; color: #38bdf8; text-transform: uppercase; font-size: 13px; }}
+        tr:hover {{ background: #334155; }}
+        code {{ background: #0f172a; padding: 2px 6px; border-radius: 4px; color: #f43f5e; }}
+        footer {{ margin-top: 30px; color: #64748b; font-size: 12px; }}
+    </style>
+</head>
+<body>
+    <h1>🛡️ GeoSentinel Threat Intelligence Briefing</h1>
+    <div class="meta">Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')} | Scanned Indicators: {len(findings)}</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Indicator (Defanged)</th>
+                <th>Type</th>
+                <th>Risk Assessment</th>
+                <th>Location</th>
+                <th>ISP / Carrier</th>
+                <th>ASN</th>
+            </tr>
+        </thead>
+        <tbody>
+            {rows_html}
+        </tbody>
+    </table>
+    <footer>Report generated automatically by GeoSentinel Open-Source Threat Recon Framework. NoyonSoftworks.</footer>
+</body>
+</html>"""
+
+        with open(target_path, "w", encoding="utf-8") as f:
+            f.write(html_content)
+        return target_path
