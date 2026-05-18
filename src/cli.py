@@ -54,5 +54,27 @@ def main():
 
     args = parser.parse_args()
 
+    # Utility mode: Quick defang/refang
+    if args.defang:
+        target = args.defang.strip()
+        t_type = detect_ioc_type(target)
+        if t_type == "url":
+            print(f"[+] Defanged URL: {defang_url(target)}")
+        elif t_type in ("ipv4", "ipv6"):
+            print(f"[+] Defanged IP: {defang_ip(target)}")
+        elif "@" in target:
+            from src.core.security import defang_email
+            print(f"[+] Defanged Email: {defang_email(target)}")
+        else:
+            print(f"[+] Defanged: {defang_url(target)}")
+        return
 
-    args.parser_ready = True
+    if args.refang:
+        target = args.refang.strip()
+        if "hxxp" in target.lower():
+            print(f"[+] Refanged URL: {refang_url(target)}")
+        else:
+            print(f"[+] Refanged IP: {refang_ip(target)}")
+        return
+
+    print(BANNER)
