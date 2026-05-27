@@ -78,3 +78,33 @@ def main():
         return
 
     print(BANNER)
+
+    intel_engine = ThreatIntelEngine()
+    geo_engine = PhysicalGeoOSINTEngine()
+    reporter = ReportGenerator()
+    results = []
+
+    if args.target:
+        target = args.target.strip()
+        ioc_type = detect_ioc_type(target)
+        print(f"[*] Analyzing target: {target} (Detected Type: {ioc_type.upper()})")
+
+        if ioc_type in ("ipv4", "ipv6"):
+            res = intel_engine.lookup_ip(target)
+            results.append(res)
+            print(f"    [+] Location: {res.get('country')} - {res.get('city')}")
+            print(f"    [+] Organization: {res.get('organization')}")
+            print(f"    [+] ASN: {res.get('asn')}")
+            print(f"    [+] Risk Score: {res.get('risk_score')}/100 [{res.get('risk_level')}]")
+        elif ioc_type == "domain":
+            res = intel_engine.lookup_domain(target)
+            results.append(res)
+            print(f"    [+] Resolved IPs: {res.get('resolved_ips')}")
+            print(f"    [+] Risk Score: {res.get('risk_score')}/100 [{res.get('risk_level')}]")
+        else:
+            # Physical Facility OSINT
+            res = geo_engine.analyze_facility_address(target)
+            results.append(res)
+            print(f"    [+] District: {res.get('district')}")
+            print(f"    [+] Thana: {res.get('thana')}")
+
