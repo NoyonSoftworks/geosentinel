@@ -147,3 +147,18 @@ def main():
         parser.print_help()
         return
 
+    # Export Reports
+    out_name = args.output or "geosentinel_scan_results"
+    if args.format in ("json", "all"):
+        p = reporter.export_json(results, f"{out_name}.json")
+        print(f"[+] JSON Report exported: {p}")
+    if args.format in ("csv", "all"):
+        p = reporter.export_csv(results, f"{out_name}.csv")
+        print(f"[+] CSV Report exported: {p}")
+    if args.format in ("html", "all"):
+        p = reporter.export_html(results, f"{out_name}.html")
+        print(f"[+] HTML Threat Briefing generated: {p}")
+
+
+if __name__ == "__main__":
+    main()
