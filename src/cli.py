@@ -108,3 +108,42 @@ def main():
             print(f"    [+] District: {res.get('district')}")
             print(f"    [+] Thana: {res.get('thana')}")
 
+    elif args.file:
+        file_path = Path(args.file)
+        if not file_path.exists():
+            print(f"[!] Error: File not found at {file_path}")
+            sys.exit(1)
+
+        print(f"[*] Ingesting bulk targets from: {file_path}")
+        if file_path.suffix.lower() == ".csv" and pd is not None:
+            df = pd.read_csv(file_path)
+            col = "value" if "value" in df.columns else "Address" if "Address" in df.columns else df.columns[0]
+            targets = df[col].dropna().astype(str).tolist()
+        elif file_path.suffix.lower() == ".csv":
+            import csv
+            targets = []
+            with open(file_path, "r", encoding="utf-8") as f:
+                reader = csv.reader(f)
+                header = next(reader, None)
+                for r in reader:
+                    if r:
+                        targets.append(r[0])
+        else:
+            with open(file_path, "r", encoding="utf-8") as f:
+                targets = [line.strip() for line in f if line.strip()]
+
+        for idx, item in enumerate(targets, 1):
+            t_type = detect_ioc_type(item)
+            if t_type in ("ipv4", "ipv6"):
+                res = intel_engine.lookup_ip(item)
+            elif t_type == "domain":
+                res = intel_engine.lookup_domain(item)
+            else:
+                res = geo_engine.analyze_facility_address(item)
+            results.append(res)
+            print(f"    [{idx}/{len(targets)}] Processed {item} -> {res.get('risk_level', 'OSINT_OK')}")
+
+    else:
+        parser.print_help()
+        return
+
