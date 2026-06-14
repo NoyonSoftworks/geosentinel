@@ -62,3 +62,30 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+
+# Initialize Engines in Session State
+@st.cache_resource
+def get_engines():
+    return ThreatIntelEngine(), PhysicalGeoOSINTEngine(), ReportGenerator()
+
+intel_engine, geo_engine, reporter = get_engines()
+
+
+# Sidebar Navigation & Telemetry
+with st.sidebar:
+    st.image("https://img.shields.io/badge/GeoSentinel-v1.0.0-blue?style=for-the-badge&logo=shield", use_container_width=True)
+    st.markdown("### 🛡️ **Cyber Defense Suite**")
+    st.markdown("**Author:** Noyon Hossain (*NoyonSoftworks*)")
+    st.markdown("**Focus:** Threat Intel • OSINT Recon • IOC Defanger")
+    st.markdown("---")
+    
+    st.markdown("#### ⚡ Active Capabilities")
+    st.markdown("✅ **IPv4 / IPv6 Geolocation**")
+    st.markdown("✅ **BGP & ASN Infrastructure Profiling**")
+    st.markdown("✅ **SSRF & RFC1918 Private Net Defense**")
+    st.markdown("✅ **OSINT Facility & Address Correlation**")
+    st.markdown("✅ **Real-Time IOC Defanging / Refanging**")
+    st.markdown("✅ **SOC Executive Report Exporter (HTML/CSV/JSON)**")
+    st.markdown("---")
+    st.caption("Powered by Streamlit, OpenStreetMap & Public Threat Intelligence Feeds.")
+
