@@ -89,3 +89,21 @@ with st.sidebar:
     st.markdown("---")
     st.caption("Powered by Streamlit, OpenStreetMap & Public Threat Intelligence Feeds.")
 
+
+# Main Dashboard Header
+st.markdown("""
+<div style='text-align:center; padding:18px; border-radius:10px; background:linear-gradient(90deg, #0f172a, #1e293b); border:1px solid #334155; margin-bottom:20px;'>
+    <h1 style='color:#38bdf8; margin:0; font-size:30px;'>🛡️ GeoSentinel Threat Intelligence & OSINT Reconnaissance</h1>
+    <p style='color:#94a3b8; margin:5px 0 0 0; font-size:14px;'>Unified Cyber Threat Surface Analysis, Indicator Profiling, and Geospatial Target Mapping</p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# Tabs for Main Workflows
+tab_single, tab_bulk, tab_defanger, tab_architecture = st.tabs([
+    "🎯 Single Target Recon",
+    "📂 Bulk Incident Investigation",
+    "🛡️ IOC Defanger Studio",
+    "📖 Architecture & MITRE ATT&CK",
+])
+
