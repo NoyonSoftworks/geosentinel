@@ -147,3 +147,16 @@ with tab_single:
                     st.write(f"**ASN Details:** `{res.get('asn')}`")
                     st.write(f"**Timezone:** {res.get('timezone')}")
 
+                with col_right:
+                    st.markdown("#### ⚠️ Threat Factors")
+                    for factor in res.get("risk_factors", []):
+                        st.warning(f"• {factor}")
+
+                # Map View if coordinates are available
+                lat = res.get("latitude", 0.0)
+                lon = res.get("longitude", 0.0)
+                if lat and lon and (lat != 0.0 or lon != 0.0):
+                    st.markdown("#### 📍 Geospatial Location Pin")
+                    map_df = pd.DataFrame([{"lat": lat, "lon": lon}])
+                    st.map(map_df, zoom=10)
+
