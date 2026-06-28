@@ -107,3 +107,43 @@ tab_single, tab_bulk, tab_defanger, tab_architecture = st.tabs([
     "📖 Architecture & MITRE ATT&CK",
 ])
 
+
+# =============================================================================
+# Tab 1: Single Target Reconnaissance
+# =============================================================================
+with tab_single:
+    st.subheader("🔍 Deep Indicator Reconnaissance")
+    st.caption("Inspect suspicious IP addresses, domains, or physical facility locations.")
+
+    col1, col2 = st.columns([4, 1])
+    target_input = col1.text_input("Enter Target Indicator", placeholder="e.g. 185.220.101.5, github.com, or Gulshan 2, Dhaka")
+    scan_button = col2.button("🚀 Analyze Target", use_container_width=True)
+
+    if scan_button and target_input.strip():
+        raw_val = target_input.strip()
+        ioc_type = detect_ioc_type(raw_val)
+
+        with st.spinner(f"Running reconnaissance on {raw_val}..."):
+            if ioc_type in ("ipv4", "ipv6"):
+                res = intel_engine.lookup_ip(raw_val)
+                score = res.get("risk_score", 0)
+                level = res.get("risk_level", "LOW")
+
+                # Metrics Row
+                m1, m2, m3, m4 = st.columns(4)
+                m1.markdown(f"<div class='metric-card'><div class='metric-value'>{res.get('country', 'N/A')}</div><div class='metric-label'>Country</div></div>", unsafe_allow_html=True)
+                m2.markdown(f"<div class='metric-card'><div class='metric-value'>{res.get('city', 'N/A')}</div><div class='metric-label'>City</div></div>", unsafe_allow_html=True)
+                m3.markdown(f"<div class='metric-card'><div class='metric-value'>{level} ({score}/100)</div><div class='metric-label'>Risk Assessment</div></div>", unsafe_allow_html=True)
+                m4.markdown(f"<div class='metric-card'><div class='metric-value'>{ioc_type.upper()}</div><div class='metric-label'>Indicator Type</div></div>", unsafe_allow_html=True)
+                
+                st.write("")
+                col_left, col_right = st.columns(2)
+                with col_left:
+                    st.markdown("#### 🌐 Network Infrastructure")
+                    st.write(f"**Defanged IP:** `{res.get('defanged_target')}`")
+                    st.write(f"**Reverse DNS (PTR):** `{res.get('hostname')}`")
+                    st.write(f"**ISP / Carrier:** {res.get('isp')}")
+                    st.write(f"**Organization:** {res.get('organization')}")
+                    st.write(f"**ASN Details:** `{res.get('asn')}`")
+                    st.write(f"**Timezone:** {res.get('timezone')}")
+
