@@ -160,3 +160,25 @@ with tab_single:
                     map_df = pd.DataFrame([{"lat": lat, "lon": lon}])
                     st.map(map_df, zoom=10)
 
+            elif ioc_type == "domain":
+                res = intel_engine.lookup_domain(raw_val)
+                st.success(f"Domain resolved: {res.get('target')}")
+                st.write(f"**Resolved IP Addresses:** {res.get('resolved_ips')}")
+                if res.get("primary_ip"):
+                    st.json(res.get("ip_intelligence", {}))
+
+            else:
+                # Physical Facility OSINT
+                res = geo_engine.analyze_facility_address(raw_val)
+                st.markdown("#### 🏢 Physical Facility OSINT Details")
+                st.write(f"**Input Address:** {res.get('raw_address')}")
+                st.write(f"**Normalized Address:** `{res.get('normalized_address')}`")
+                st.write(f"**Detected District:** **{res.get('district')}**")
+                st.write(f"**Detected Thana / Area:** **{res.get('thana')}**")
+                
+                lat = res.get("latitude", 0.0)
+                lon = res.get("longitude", 0.0)
+                if lat and lon and (lat != 0.0 or lon != 0.0):
+                    st.markdown("#### 📍 Facility Coordinates")
+                    st.map(pd.DataFrame([{"lat": lat, "lon": lon}]), zoom=12)
+
