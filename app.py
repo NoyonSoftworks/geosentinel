@@ -182,3 +182,28 @@ with tab_single:
                     st.markdown("#### 📍 Facility Coordinates")
                     st.map(pd.DataFrame([{"lat": lat, "lon": lon}]), zoom=12)
 
+
+# =============================================================================
+# Tab 2: Bulk Incident Investigation & Feed Analysis
+# =============================================================================
+with tab_bulk:
+    st.subheader("📂 Bulk Investigation & Feed Ingestion")
+    st.caption("Upload CSV or Excel containing IOCs (IPs, Domains) or Physical Addresses.")
+
+    uploaded_file = st.file_uploader("Upload Target File (.csv or .xlsx)", type=["csv", "xlsx"])
+
+    if uploaded_file:
+        try:
+            if uploaded_file.name.endswith(".csv"):
+                df = pd.read_csv(uploaded_file)
+            else:
+                df = pd.read_excel(uploaded_file)
+            
+            st.write(f"Loaded **{len(df)}** rows. Data preview:")
+            st.dataframe(df.head(5), use_container_width=True)
+
+            col_choice = st.selectbox("Select Target / Address Column", df.columns)
+
+        except Exception as e:
+            st.error(f"Error reading file: {e}")
+
