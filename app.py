@@ -204,6 +204,28 @@ with tab_bulk:
 
             col_choice = st.selectbox("Select Target / Address Column", df.columns)
 
+            if st.button("⚡ Process Bulk Targets", type="primary"):
+                progress_bar = st.progress(0)
+                status_text = st.empty()
+                results = []
+
+                items = df[col_choice].dropna().astype(str).tolist()
+                for idx, item in enumerate(items):
+                    status_text.text(f"Analyzing [{idx + 1}/{len(items)}]: {item}")
+                    t_type = detect_ioc_type(item)
+                    if t_type in ("ipv4", "ipv6"):
+                        data = intel_engine.lookup_ip(item)
+                    elif t_type == "domain":
+                        data = intel_engine.lookup_domain(item)
+                    else:
+                        data = geo_engine.analyze_facility_address(item)
+                    results.append(data)
+                    progress_bar.progress((idx + 1) / len(items))
+
+                status_text.success("Analysis Complete!")
+                res_df = pd.DataFrame(results)
+                st.dataframe(res_df, use_container_width=True)
+
         except Exception as e:
             st.error(f"Error reading file: {e}")
 
