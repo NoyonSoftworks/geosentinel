@@ -226,6 +226,21 @@ with tab_bulk:
                 res_df = pd.DataFrame(results)
                 st.dataframe(res_df, use_container_width=True)
 
+                # Export Section
+                st.markdown("#### 📥 Export Incident Briefings")
+                ec1, ec2, ec3 = st.columns(3)
+
+                # CSV Download
+                csv_buffer = io.StringIO()
+                res_df.to_csv(csv_buffer, index=False)
+                ec1.download_button(
+                    "Download CSV Report",
+                    data=csv_buffer.getvalue(),
+                    file_name="geosentinel_investigation.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                )
+
         except Exception as e:
             st.error(f"Error reading file: {e}")
 
