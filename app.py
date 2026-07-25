@@ -254,6 +254,18 @@ with tab_bulk:
                     use_container_width=True,
                 )
 
+                # HTML Executive Briefing
+                html_path = reporter.export_html(results, "executive_threat_briefing.html")
+                with open(html_path, "r", encoding="utf-8") as f:
+                    html_content = f.read()
+                ec3.download_button(
+                    "Download HTML Briefing",
+                    data=html_content,
+                    file_name="executive_threat_briefing.html",
+                    mime="text/html",
+                    use_container_width=True,
+                )
+
         except Exception as e:
             st.error(f"Error reading file: {e}")
 
