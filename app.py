@@ -241,6 +241,19 @@ with tab_bulk:
                     use_container_width=True,
                 )
 
+                # Excel Download
+                excel_buffer = io.BytesIO()
+                with pd.ExcelWriter(excel_buffer, engine="xlsxwriter") as writer:
+                    res_df.to_excel(writer, sheet_name="Threat_Enriched", index=False)
+                    df.to_excel(writer, sheet_name="Original_Data", index=False)
+                ec2.download_button(
+                    "Download Excel Workbook",
+                    data=excel_buffer.getvalue(),
+                    file_name="geosentinel_investigation.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True,
+                )
+
         except Exception as e:
             st.error(f"Error reading file: {e}")
 
