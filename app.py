@@ -269,3 +269,30 @@ with tab_bulk:
         except Exception as e:
             st.error(f"Error reading file: {e}")
 
+
+# =============================================================================
+# Tab 3: IOC Defanger Studio
+# =============================================================================
+with tab_defanger:
+    st.subheader("🛡️ SOC Defanger Studio")
+    st.caption("Safely defang or restore suspicious IPs, URLs, and emails for Jira/ServiceNow tickets and documentation.")
+
+    d_col1, d_col2 = st.columns(2)
+    with d_col1:
+        st.markdown("#### 🔒 Defang Utility")
+        raw_to_defang = st.text_area("Paste Raw Indicators (one per line)", placeholder="http://malicious.evil.com/setup.exe\n192.168.1.1\nattacker@phish.com", height=140)
+        if st.button("Defang All Indicators"):
+            lines = [l.strip() for l in raw_to_defang.splitlines() if l.strip()]
+            defanged_lines = []
+            for line in lines:
+                t = detect_ioc_type(line)
+                if t == "url":
+                    defanged_lines.append(defang_url(line))
+                elif t in ("ipv4", "ipv6"):
+                    defanged_lines.append(defang_ip(line))
+                elif "@" in line:
+                    defanged_lines.append(defang_email(line))
+                else:
+                    defanged_lines.append(defang_url(line))
+            st.code("\n".join(defanged_lines), language="text")
+
