@@ -296,3 +296,16 @@ with tab_defanger:
                     defanged_lines.append(defang_url(line))
             st.code("\n".join(defanged_lines), language="text")
 
+    with d_col2:
+        st.markdown("#### 🔓 Refang Utility")
+        defanged_to_refang = st.text_area("Paste Defanged Indicators (one per line)", placeholder="hxxp://malicious[.]evil[.]com\n192[.]168[.]1[.]1", height=140)
+        if st.button("Restore / Refang Indicators"):
+            lines = [l.strip() for l in defanged_to_refang.splitlines() if l.strip()]
+            restored_lines = []
+            for line in lines:
+                if "hxxp" in line.lower():
+                    restored_lines.append(refang_url(line))
+                else:
+                    restored_lines.append(refang_ip(line))
+            st.code("\n".join(restored_lines), language="text")
+
