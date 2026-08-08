@@ -309,3 +309,29 @@ with tab_defanger:
                     restored_lines.append(refang_ip(line))
             st.code("\n".join(restored_lines), language="text")
 
+
+# =============================================================================
+# Tab 4: Architecture & MITRE ATT&CK Mapping
+# =============================================================================
+with tab_architecture:
+    st.subheader("📖 Architecture & Security Engineering Overview")
+    st.markdown("""
+### 🏗️ Framework Architecture
+* **Core Security Layer (`src/core`):**
+  * Strict IOC validation (IPv4, IPv6, FQDN, MD5/SHA256, CVEs).
+  * SSRF (Server-Side Request Forgery) protection blocking loopbacks (`127.0.0.1`), RFC 1918 private subnets (`10.0.0.0/8`, `192.168.0.0/16`), and AWS metadata (`169.254.169.254`).
+  * Defensive input sanitization and Path Traversal prevention.
+* **Threat Intelligence Engine (`src/engine/threat_intel.py`):**
+  * Real-time Geo-IP resolution, ASN profiling, BGP carrier identification, and reverse DNS PTR resolution.
+  * Dynamic risk scoring based on Tor exit node detection and bulletproof hosting indicators.
+* **Geospatial OSINT Engine (`src/engine/geo_osint.py`):**
+  * Physical facility correlation, administrative division matching (District/Thana), and OpenStreetMap Nominatim geocoding.
+* **Report Generator (`src/engine/reporter.py`):**
+  * Multi-format export engine supporting structured JSON, CSV, and standalone HTML executive threat briefings.
+
+### 🎯 MITRE ATT&CK & Cyber Framework Alignment
+* **T1590 (Gather Victim Network Information):** Passive network IP, ASN, and domain profiling.
+* **T1596 (Search Open Technical Databases):** Querying public WHOIS, RDAP, and DNS infrastructure records.
+* **T1592 (Gather Victim Host Information):** Correlating physical corporate facilities and data centers.
+    """)
+    st.caption("Developed with ❤️ by Noyon Hossain (NoyonSoftworks).")
