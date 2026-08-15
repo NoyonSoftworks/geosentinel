@@ -29,3 +29,14 @@ class TestSecurityDefanging:
         assert refang_ip("192[.]168[.]1[.]1") == "192.168.1.1"
         assert refang_ip("10(.)0(.)0(.)1") == "10.0.0.1"
 
+    def test_defang_url(self):
+        assert defang_url("https://malicious.com/c2") == "hxxps://malicious[.]com/c2"
+        assert defang_url("http://phish.net") == "hxxp://phish[.]net"
+
+    def test_refang_url(self):
+        assert refang_url("hxxps://evil[.]org/gate") == "https://evil.org/gate"
+        assert refang_url("hxxp://attacker[.]com") == "http://attacker.com"
+
+    def test_defang_email(self):
+        assert defang_email("target@example.com") == "target[at]example[.]com"
+
