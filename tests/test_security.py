@@ -57,3 +57,12 @@ class TestSSRFProtection:
         safe_10, _ = is_safe_public_ip("10.0.0.1")
         assert safe_10 is False
 
+    def test_blocks_cloud_metadata_link_local(self):
+        safe, reason = is_safe_public_ip("169.254.169.254")
+        assert safe is False
+        assert "Link-local" in reason
+
+    def test_allows_valid_public_ip(self):
+        safe, _ = is_safe_public_ip("8.8.8.8")
+        assert safe is True
+
