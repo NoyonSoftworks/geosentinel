@@ -40,3 +40,20 @@ class TestSecurityDefanging:
     def test_defang_email(self):
         assert defang_email("target@example.com") == "target[at]example[.]com"
 
+
+class TestSSRFProtection:
+    """Tests for SSRF Defense and Private Subnet Blocking."""
+
+    def test_blocks_localhost(self):
+        safe, reason = is_safe_public_ip("127.0.0.1")
+        assert safe is False
+        assert "Loopback" in reason
+
+    def test_blocks_rfc1918_private_ip(self):
+        safe, reason = is_safe_public_ip("192.168.1.50")
+        assert safe is False
+        assert "Private" in reason
+
+        safe_10, _ = is_safe_public_ip("10.0.0.1")
+        assert safe_10 is False
+
