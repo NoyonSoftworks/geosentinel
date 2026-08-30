@@ -66,3 +66,18 @@ class TestSSRFProtection:
         safe, _ = is_safe_public_ip("8.8.8.8")
         assert safe is True
 
+
+class TestSanitizationAndIOCTypes:
+    """Tests for Input Sanitization and Indicator Format Detection."""
+
+    def test_sanitize_filename_traversal(self):
+        clean = sanitize_filename("../../../etc/passwd")
+        assert ".." not in clean
+        assert "/" not in clean
+
+    def test_detect_ioc_types(self):
+        assert detect_ioc_type("1.1.1.1") == "ipv4"
+        assert detect_ioc_type("example.com") == "domain"
+        assert detect_ioc_type("https://test.com") == "url"
+        assert detect_ioc_type("d41d8cd98f00b204e9800998ecf8427e") == "md5"
+        assert detect_ioc_type("CVE-2024-3094") == "cve"
