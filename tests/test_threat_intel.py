@@ -33,3 +33,15 @@ class TestThreatIntelEngine:
         assert res["status"] == "error"
         assert "Invalid IP" in res["error"]
 
+    def test_risk_score_computation_tor(self, engine):
+        geo_mock = {
+            "country": "Germany",
+            "as": "AS60729 Tor-Exit Node Service",
+            "org": "Tor Project Relay",
+            "isp": "Privacy First",
+        }
+        score, factors = engine._compute_risk_score("185.220.101.5", geo_mock)
+        assert score >= 75
+        assert engine._score_to_level(score) == "CRITICAL"
+        assert any("Tor" in f for f in factors)
+
