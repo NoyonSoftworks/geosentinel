@@ -45,3 +45,13 @@ class TestThreatIntelEngine:
         assert engine._score_to_level(score) == "CRITICAL"
         assert any("Tor" in f for f in factors)
 
+    def test_risk_score_computation_clean(self, engine):
+        geo_mock = {
+            "country": "United States",
+            "as": "AS15169 Google LLC",
+            "org": "Google Public DNS",
+            "isp": "Google",
+        }
+        score, factors = engine._compute_risk_score("8.8.8.8", geo_mock)
+        assert score <= 20
+        assert engine._score_to_level(score) == "LOW"
