@@ -26,3 +26,12 @@ class TestPhysicalGeoOSINT:
         assert res["district"] == "Dhaka"
         assert res["thana"] == "Banani"
 
+    def test_chattogram_area_match(self, geo_engine):
+        res = geo_engine.analyze_facility_address("Commercial Area, Agrabad", use_online_fallback=False)
+        assert res["status"] == "success"
+        assert res["district"] == "Chattogram"
+        assert res["thana"] == "Agrabad"
+
+    def test_empty_address_handling(self, geo_engine):
+        res = geo_engine.analyze_facility_address("")
+        assert res["status"] == "error"
