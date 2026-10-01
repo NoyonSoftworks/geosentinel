@@ -29,3 +29,12 @@ class TestReportGenerator:
             assert data["total_indicators"] == 1
             assert data["findings"][0]["target"] == "1.1.1.1"
 
+    def test_export_html(self, temp_reporter):
+        sample_findings = [
+            {"defanged_target": "185[.]220[.]101[.]5", "risk_score": 85, "risk_level": "CRITICAL", "country": "Germany"}
+        ]
+        out_file = temp_reporter.export_html(sample_findings, "test_report.html")
+        assert out_file.exists()
+        content = out_file.read_text(encoding="utf-8")
+        assert "CRITICAL (85/100)" in content
+        assert "185[.]220[.]101[.]5" in content
