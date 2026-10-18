@@ -10,3 +10,28 @@
 
 ---
 
+## 🎯 Key Capabilities
+
+- **🌐 Network & Threat Surface Profiling:**
+  - Real-time IPv4/IPv6 Geolocation, ASN classification, ISP/Hosting identification.
+  - Reverse DNS (PTR) record resolution.
+  - Tor exit node, VPN, and bulletproof hosting heuristic detection.
+  - Automated risk scoring (0–100) with categorical severity levels (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`).
+
+- **🛡️ Enterprise Defensive Protections (AppSec):**
+  - **SSRF (Server-Side Request Forgery) Defense:** Automatically blocks internal RFC 1918 subnets (`10.0.0.0/8`, `192.168.0.0/16`), loopbacks (`127.0.0.1`), and cloud metadata IP addresses (`169.254.169.254`).
+  - **Defensive Sanitization:** Path traversal protection and XSS-safe text encoding.
+
+- **🔒 SOC IOC Defanger Studio:**
+  - Real-time defanging/refanging of URLs (`hxxps://`), IPs (`192[.]168[.]1[.]1`), and email addresses for secure Jira/ServiceNow ticketing.
+
+- **📍 Physical Facility & Geospatial OSINT:**
+  - Administrative division mapping (Districts, Upazilas/Thanas) and target facility normalization.
+  - OpenStreetMap Nominatim geocoding fallback with interactive map coordinate generation.
+
+- **📊 Multi-Format Reporting & Streamlit Dashboard:**
+  - Standalone styled **HTML Executive Threat Briefings**, machine-readable **JSON**, and SIEM-ready **CSV**.
+  - Interactive Dark-themed Streamlit SOC Dashboard for live investigations.
+
+---
+
