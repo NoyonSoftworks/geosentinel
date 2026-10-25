@@ -47,3 +47,41 @@ GeoSentinel maps directly to foundational reconnaissance techniques within the *
 
 ---
 
+## 🏗️ System Architecture
+
+```
+                               ┌───────────────────────────┐
+                               │   Target Indicators       │
+                               │ (IP, Domain, Facility, CSV)│
+                               └─────────────┬─────────────┘
+                                             │
+                                             ▼
+                               ┌───────────────────────────┐
+                               │  Core Security Layer      │
+                               │  - SSRF Protection        │
+                               │  - Path Traversal Defense │
+                               │  - IOC Defanger Engine    │
+                               └─────────────┬─────────────┘
+                                             │
+                        ┌────────────────────┴────────────────────┐
+                        ▼                                         ▼
+         ┌─────────────────────────────┐           ┌─────────────────────────────┐
+         │  Threat Intelligence Engine │           │   Geospatial OSINT Engine   │
+         │  - IP-API & ASN Profiling   │           │  - Offline Gazetteer        │
+         │  - Reverse DNS (PTR)        │           │  - Facility Normalization   │
+         │  - Risk Scoring (0-100)     │           │  - OpenStreetMap Nominatim  │
+         └──────────────┬──────────────┘           └──────────────┬──────────────┘
+                        │                                         │
+                        └────────────────────┬────────────────────┘
+                                             │
+                                             ▼
+                        ┌─────────────────────────────────────────┐
+                        │              Output Interfaces          │
+                        │  - Interactive Streamlit Cyber SOC UI   │
+                        │  - CLI Tool (`geosentinel`)             │
+                        │  - HTML Executive Briefings, JSON, CSV  │
+                        └─────────────────────────────────────────┘
+```
+
+---
+
