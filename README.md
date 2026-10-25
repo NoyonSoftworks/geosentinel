@@ -35,3 +35,15 @@
 
 ---
 
+## 🗺️ MITRE ATT&CK® Alignment
+
+GeoSentinel maps directly to foundational reconnaissance techniques within the **MITRE ATT&CK Enterprise Matrix**:
+
+| Technique ID | Technique Name | GeoSentinel Capability |
+| :--- | :--- | :--- |
+| **T1590** | Gather Victim Network Information | Automated IP, ASN, BGP carrier, and PTR infrastructure reconnaissance |
+| **T1596** | Search Open Technical Databases | Public registry, RDAP, and DNS threat feed queries |
+| **T1592** | Gather Victim Host Information | Physical facility correlation and corporate location mapping |
+
+---
+
