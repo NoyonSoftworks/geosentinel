@@ -85,3 +85,27 @@ GeoSentinel maps directly to foundational reconnaissance techniques within the *
 
 ---
 
+## ⚡ Quickstart & Installation
+
+### 1. Clone & Set Up Environment
+```bash
+git clone https://github.com/NoyonSoftworks/bd-address-enricher.git
+cd bd-address-enricher
+
+# Create and activate virtual environment
+python -m venv .venv
+source .venv/bin/activate  # On Linux/macOS
+.venv\Scripts\activate     # On Windows
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### 2. Launch the Streamlit SOC Dashboard
+```bash
+streamlit run app.py
+```
+Open your browser at `http://localhost:8501` to access the interactive investigation console.
+
+---
+
