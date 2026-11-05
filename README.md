@@ -109,3 +109,29 @@ Open your browser at `http://localhost:8501` to access the interactive investiga
 
 ---
 
+## 💻 Command-Line Interface (CLI) Examples
+
+### Single IP Reconnaissance:
+```bash
+python src/cli.py --target 185.220.101.5 --format html
+```
+
+### Quick Defang an Indicator:
+```bash
+python src/cli.py --defang "https://malicious-phishing.com/payload.exe"
+# Output: [+] Defanged URL: hxxps://malicious-phishing[.]com/payload[.]exe
+```
+
+### Quick Refang an Indicator:
+```bash
+python src/cli.py --refang "hxxps://evil[.]org"
+# Output: [+] Refanged URL: https://evil.org
+```
+
+### Bulk Ingestion & Threat Analysis:
+```bash
+python src/cli.py --file data/sample_iocs.csv --format all
+```
+
+---
+
