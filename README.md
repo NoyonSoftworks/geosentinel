@@ -135,3 +135,20 @@ python src/cli.py --file data/sample_iocs.csv --format all
 
 ---
 
+## 🧪 Automated Testing
+
+GeoSentinel includes a comprehensive automated test suite powered by `pytest`:
+
+```bash
+pytest --verbose
+```
+
+All 22 unit tests validate:
+- SSRF prevention & link-local IP blocking.
+- IOC defanging & refanging integrity.
+- Threat score computation algorithms.
+- Physical address parsing and facility OSINT correlation.
+- HTML, JSON, and CSV report generators.
+
+---
+
