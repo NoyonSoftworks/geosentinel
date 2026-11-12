@@ -152,3 +152,40 @@ All 22 unit tests validate:
 
 ---
 
+## 📁 Repository Structure
+
+```
+geosentinel/
+├── .github/
+│   └── workflows/
+│       └── ci.yml             # Multi-version automated CI pipeline
+├── data/
+│   ├── sample_iocs.csv        # Sample IOC feed for SOC testing
+│   └── bangladesh_thana_district.csv
+├── src/
+│   ├── __init__.py
+│   ├── cli.py                 # Command-line interface
+│   ├── core/
+│   │   ├── security.py        # IOC defanging, SSRF protection, sanitization
+│   │   └── config.py          # Endpoints, timeouts, scoring weights
+│   └── engine/
+│       ├── threat_intel.py    # IP/Domain/ASN intelligence & risk scoring
+│       ├── geo_osint.py       # Physical facility & location OSINT
+│       └── reporter.py        # HTML/JSON/CSV report generator
+├── tests/
+│   ├── test_security.py       # Security & SSRF tests
+│   ├── test_threat_intel.py   # Threat engine tests
+│   ├── test_geo_osint.py      # OSINT engine tests
+│   └── test_reporter.py       # Reporting tests
+├── app.py                     # Streamlit SOC Dashboard
+├── requirements.txt           # Project dependencies
+├── pyproject.toml             # Python package configuration
+└── README.md                  # Project documentation
+```
+
+---
+
+## 🛡️ Responsible Disclosure & Ethics
+
+This tool is designed strictly for authorized penetration testing, threat research, and defensive security operations. Users must adhere to all applicable local and international laws when conducting network scans.
+
