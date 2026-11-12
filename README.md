@@ -189,3 +189,10 @@ geosentinel/
 
 This tool is designed strictly for authorized penetration testing, threat research, and defensive security operations. Users must adhere to all applicable local and international laws when conducting network scans.
 
+---
+
+## 👤 Author & Credits
+
+* **Author:** Noyon Hossain
+* **Organization:** [NoyonSoftworks](https://github.com/NoyonSoftworks)
+* **License:** [MIT License](LICENSE)
