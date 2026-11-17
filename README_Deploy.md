@@ -11,3 +11,27 @@ You can host the **GeoSentinel** web console live for **free** on cloud platform
 6. Click **Deploy!**
 7. You will receive a live public portfolio URL (e.g. `https://geosentinel-threat-recon.streamlit.app`).
 
+## Option B: Hugging Face Spaces (Free Docker/Streamlit)
+1. Create a new Space at [Hugging Face Spaces](https://huggingface.co/spaces).
+2. Choose **Streamlit** SDK.
+3. Link your GitHub repository or push directly to the HF Space git remote.
+4. Your application will build and deploy with a free public URL.
+
+---
+
+## Local Development & Testing
+
+```bash
+# Clone the repository
+git clone https://github.com/NoyonSoftworks/bd-address-enricher.git
+cd bd-address-enricher
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the full automated test suite (22 tests)
+pytest
+
+# Launch the Streamlit dashboard
+streamlit run app.py
+```
